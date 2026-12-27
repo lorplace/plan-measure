@@ -1181,8 +1181,21 @@ async function buildGeom(pg) {
     installWallIndex(G, raw);
     G.ready = true; return G; }
   if (d.type === 'image') { const c = document.createElement('canvas'); c.width = d.sizes[1].w; c.height = d.sizes[1].h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(d.img, 0, 0); G.pix = x.getImageData(0, 0, c.width, c.height); c.width = c.height = 0;
-    // Axis-aligned dark runs for perpendicular-to-wall only (keep on-line snap on dark pixels, as before).
-    installWallIndex(G, extractAxisSegs(G.pix));
+    // Index long axis-aligned runs so snap locks onto walls and dimension lines. Nearest-dark-pixel fallback
+    // still covers diagonals, but it must not run first: label ink beside a line is often closer than the line.
+    // Short runs from dimension text are kept for wall finding, not for snap.
+    const axis = extractAxisSegs(G.pix);
+    const minSnap = Math.max(60, 0.06 * Math.min(d.sizes[1].w, d.sizes[1].h));
+    const snapSegsImg = axis.filter(s => Math.hypot(s[2] - s[0], s[3] - s[1]) >= minSnap);
+    G.segs = snapSegsImg; G.grid = new Map(); G.pts = []; G.pgrid = new Map();
+    for (let i = 0; i < snapSegsImg.length; i++) {
+      const s = snapSegsImg[i]; gridAdd(G.grid, i, s[0], s[1], s[2], s[3]);
+      for (const q of [[s[0], s[1], 'end'], [s[2], s[3], 'end']]) {
+        const k = Math.floor(q[0] / CELL) + ',' + Math.floor(q[1] / CELL); let bucket = G.pgrid.get(k); if (!bucket) G.pgrid.set(k, bucket = []);
+        bucket.push(G.pts.length); G.pts.push(q);
+      }
+    }
+    installWallIndex(G, axis);
     G.ready = true; return G; }
   // Reuse the operator list pdf.js already holds from drawing the page; asking for it again made the worker parse the
   // whole page a second time and kept a second copy in memory.
@@ -1780,7 +1793,7 @@ async function scanOrangeFromPdf(pg, onProg) {
     const vecProg = (pct, interim) => { if (onProg) onProg(8 + Math.round(pct * 0.9), interim || basePts); };
     if (cached) vec = await scanOrangeFromPdfOps(pg, cached, vecProg);
     else if (!isPhoneDev) vec = await scanOrangeFromPdfOps(pg, null, vecProg);
-    if (vec.length >= 10) {
+    if (vec.length >= 1) { // keep vector hits on small sheets; the old ≥10 cutoff dropped Nuco/Hilti marks
       if (basePts.length) {
         const merged = vec.concat(basePts);
         const out = dedupePts(merged, Math.max(1.2, 5e-4 * Math.max(doc.sizes[pg].w, doc.sizes[pg].h)));
@@ -2441,7 +2454,7 @@ setNum($('#eThk'), parseThk, v => { const it = selItem(); if (it) { if (v == nul
 setNum($('#eExt'), parseThk, v => { const it = selItem(); if (it) { if (v == null) delete it.ext; else it.ext = v; } });
 // Slab zone tool: draws an area that is marked as a slab zone
 (function () { const b = document.createElement('button'); b.id = 'zoneTool'; b.className = 'tool'; b.title = 'Slab zone: draw an area with its own top of slab and thickness'; b.dataset.icon = 'zone'; b.setAttribute('aria-pressed', 'false'); b.innerHTML = svgIc('zone') + '<span class="t">Slab zone</span>';
-  document.querySelector('[data-tool=area]').after(b); })();
+  document.querySelector('#tools [data-tool=area]').after(b); })();
 let zoneNext = false;
 $('#zoneTool').onclick = () => { setTool('area'); zoneNext = true; document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x.id === 'zoneTool')); syncToolUI(); toast('Draw the slab zone outline, then Finish. Then enter its top of slab and thickness.', 5000); };
 const _setToolZ = setTool; setTool = function (t) { if (zoneNext && t !== 'area') zoneNext = false; _setToolZ(t); };

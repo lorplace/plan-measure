@@ -40,12 +40,17 @@ with sync_playwright() as p:
     pg.evaluate("document.body.classList.remove('sheetopen')")
     # sleeve panel delete by size
     pg.tap('#slvCountTool'); pg.wait_for_timeout(300); n0 = pg.evaluate(N)
-    pg.locator('#slvBody .rdel').first.tap(); pg.wait_for_timeout(300); n1 = pg.evaluate(N)
+    pg.locator('#slvBody .rdel').first.tap(); pg.wait_for_timeout(300)
+    if pg.evaluate("document.querySelector('#askDlg').open"): pg.tap('#askOk'); pg.wait_for_timeout(300)
+    n1 = pg.evaluate(N)
     chk(f'sleeve panel deletes a size group ({n0} -> {n1})', n1 < n0); pg.evaluate("document.querySelector('#slvDlg').close()")
     # Clear page and delete all of a type from the menu
-    pg.evaluate("document.querySelector('#clearPageBtn').click()"); pg.wait_for_timeout(300); chk('Clear page', pg.evaluate(N) == 0)
+    pg.evaluate("document.querySelector('#clearPageBtn').click()"); pg.wait_for_timeout(300)
+    if pg.evaluate("document.querySelector('#askDlg').open"): pg.tap('#askOk'); pg.wait_for_timeout(300)
+    chk('Clear page', pg.evaluate(N) == 0)
     pg.tap('#undoToastBtn'); pg.wait_for_timeout(300); chk('undo clear page', pg.evaluate(N) == n1)
     pg.evaluate("document.querySelector('#delTypeBtn').click()"); pg.wait_for_timeout(300); pg.locator('#delTypeDlg [data-t=sleeve]').tap(); pg.wait_for_timeout(300)
+    if pg.evaluate("document.querySelector('#askDlg').open"): pg.tap('#askOk'); pg.wait_for_timeout(300)
     chk('Delete all of a type', pg.evaluate(N) == 0); pg.evaluate('PM.undo()'); pg.wait_for_timeout(200); chk('undo again', pg.evaluate(N) == n1)
     chk('no errors ' + str(errs), not errs); w.close()
     # desktop

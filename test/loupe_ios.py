@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(500)
     pg.set_input_files('#file',PDF); pg.wait_for_function('window.PM.doc && PMrender.base.ok',timeout=120000); pg.wait_for_timeout(600)
-    pg.tap('[data-tool=line]')
+    pg.tap('#tools [data-tool=line]')
     # zoom onto real linework (sample plan: the ROOM label and room outline around page point TX,TY; or the middle of another plan)
     TX,TY=(330,444) if PDF.endswith('sample-plan.pdf') else pg.evaluate('''(()=>{const b=document.querySelector('#canvasBase'),r=b.width/PM.doc.sizes[1].w,d=b.getContext('2d').getImageData(0,0,b.width,b.height).data;
       let best=[b.width/2,b.height/2],bd=1e18; for(let y=0;y<b.height;y++)for(let x=0;x<b.width;x++){const i=4*(y*b.width+x); if(d[i]+d[i+1]+d[i+2]>200) continue; const dd=(x-b.width/2)**2+(y-b.height/2)**2; if(dd<bd){bd=dd;best=[x,y]}}
