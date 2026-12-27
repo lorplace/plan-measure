@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1]
-OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/plan-measure-ui-test')
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/plan-measure-ui-test')
 OUT.mkdir(parents=True, exist_ok=True)
 ok = True
 def chk(n, c):

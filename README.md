@@ -68,7 +68,7 @@ Everything runs on your device. Files are opened locally in the browser and proj
 - [Cloudflare Pages](https://pages.cloudflare.com/) for free static hosting
 - [Playwright](https://playwright.dev/) for end-to-end tests
 
-All libraries are vendored in `lib/`, so the app works without any CDN.
+All libraries are vendored in `lib/`, so the app works without any CDN. A service worker (`sw.js`) precaches the app shell, libraries, fonts and icons so Plan Measure can be added to a Home Screen and used offline.
 
 ## Run locally
 
@@ -96,7 +96,8 @@ python3 -m http.server 8766 &
 python3 test/e2e.py                                  # starts its own server
 python3 test/make_find_dxf.py   # sample DXF with sleeve blocks, circles and decoys
 python3 test/make_revit_dxf.py  # synthetic Revit-style export (far-from-origin link blocks, mirrored families, stray entity, missing xref)
-for t in phone loupe undo snap cad find revit count webkit pmproj heights delete straight sleeve_snap markup_snap loupe_ios menu_print print_zoom_init rules; do python3 test/$t.py http://127.0.0.1:8766/; done
+python3 test/make_markers.py     # synthetic Nuco circles and Hilti squares
+for t in phone loupe undo snap cad find revit count webkit pmproj heights delete straight sleeve_snap markup_snap loupe_ios menu_print print_zoom_init rules image_snap marker_detect pwa_offline audit_features calibrate_mm; do python3 test/$t.py http://127.0.0.1:8766/; done
 python3 test/make_site.py test/sample-site.pdf test/sample-site.json   # synthetic sleeving sheet used by test/rules.py
 ```
 
@@ -108,7 +109,7 @@ On phone open **...** then **Print**. If you were zoomed in, the blue box starts
 
 ## Deploy
 
-The site is static. To deploy on Cloudflare Pages, upload `index.html`, `style.css`, `app.js`, `units.js`, `cad.js` and `lib/`, for example:
+The site is static. To deploy on Cloudflare Pages, upload `index.html`, `style.css`, `app.js`, `units.js`, `cad.js`, `cadworker.js`, `sw.js`, `manifest.webmanifest`, the icons, `fonts/` and `lib/`, for example:
 
 ```bash
 npx wrangler pages deploy <folder> --project-name plan-measure

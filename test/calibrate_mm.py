@@ -4,8 +4,8 @@ import sys, http.server, threading, socket
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path('/workspace/plan-measure')
-OUT = Path('/workspace/plan-measure-ui-test')
+ROOT = Path(__file__).resolve().parent.parent
+OUT = Path('/tmp/plan-measure-ui-test')
 OUT.mkdir(parents=True, exist_ok=True)
 SHOT = OUT / 'calibrate-mm-mobile.png'
 SAMPLE = str(ROOT / 'test/sample-plan.pdf')

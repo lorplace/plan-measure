@@ -126,7 +126,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1000)
     pg.evaluate('PMsnap.ensureSleeveSnap(1)')
     pg.wait_for_function('PMsnap.geom[1] && PMsnap.geom[1].sleeve && PMsnap.geom[1].sleeve.n > 0', timeout=20000)
-    pg.tap('[data-tool=line]')
+    pg.tap('#tools [data-tool=line]')
     n = pg.evaluate('PMsnap.geom[1].sleeve.n')
     chk('phone sleeve index ready', n > 0)
     chk('phone no errors ' + str(errs3), not errs3)
@@ -177,7 +177,7 @@ with sync_playwright() as p:
     # Set scale so mm labels work (assume image 1 page-unit = 1 mm after scale? use calibrate std)
     # Image scale: set via evaluate
     pg.evaluate("""() => { PM.proj.scales[1] = 0.001; /* 1 page unit = 1 mm */ PM.proj.units = 'mm'; }""")
-    pg.tap('[data-tool=line]')
+    pg.tap('#tools [data-tool=line]')
     pg.wait_for_timeout(300)
     dots = pg.evaluate("""() => {
       const g = document.querySelector('#sleeveTargets');

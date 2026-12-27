@@ -8,8 +8,8 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     # desktop
     pg=b.new_page(viewport={'width':1600,'height':950}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto(URL); chk('desktop: Sleeve count button visible in top bar', pg.is_visible('#slvCountBtn') and not pg.is_visible('#slvCountTool'))
-    pg.set_input_files('#file','test/sample-sleeves.dxf'); pg.wait_for_function('window.PM.proj && PM.doc.cad'); pg.wait_for_timeout(300)
+    pg.goto(URL); pg.set_input_files('#file','test/sample-sleeves.dxf'); pg.wait_for_function('window.PM.proj && PM.doc.cad'); pg.wait_for_timeout(300)
+    chk('desktop: Sleeve count button visible in top bar', pg.is_visible('#slvCountBtn') and not pg.is_visible('#slvCountTool'))
     pg.click('#slvCountBtn'); pg.wait_for_timeout(200)
     chk('empty: total 0 and Find sleeves offered', pg.inner_text('#slvTotal')=='0' and pg.is_visible('#slvFind') and 'primary' in pg.get_attribute('#slvFind','class') and pg.is_disabled('#slvCsv'))
     pg.click('#slvFind'); pg.wait_for_timeout(300); chk('Find sleeves opens review from the panel', pg.evaluate('PM.FS && PM.FS.cands.length')==12)

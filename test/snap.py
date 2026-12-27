@@ -14,7 +14,7 @@ with sync_playwright() as p:
         def scr(x,y):
             r=pg.evaluate("(()=>{const r=document.querySelector('#svg').getBoundingClientRect();return [r.left,r.top]})()"); z=pg.evaluate('PM.zoom'); return r[0]+x*z, r[1]+(H-y)*z
         def last(): return pg.evaluate('PM.proj.items[PM.proj.items.length-1].pts[0]')
-        pg.click('[data-tool=count]')
+        pg.click('#tools [data-tool=count]')
         tol=0.01 if kind=='pdf' else 1.0
         if kind=='pdf':
             x,y=scr(144,200); pg.mouse.move(x+6,y-5); pg.wait_for_timeout(100); hk=pg.evaluate("document.querySelector('#snapG')?.dataset.kind")
@@ -25,13 +25,13 @@ with sync_playwright() as p:
         pg.keyboard.down('Alt'); pg.mouse.click(x,y-6); pg.keyboard.up('Alt'); q=last(); chk(f'{kind} Alt disables snap', abs(q[1]-(H-200))>3)
         # Shift ortho + snap: line from (144,200) going right, end near rect corner x=504 above
         if kind=='pdf':
-            pg.click('[data-tool=line]'); a=scr(600,480); pg.mouse.click(*a); pg.keyboard.down('Shift'); b2=scr(903,485); pg.mouse.click(*b2); pg.keyboard.up('Shift')
+            pg.click('#tools [data-tool=line]'); a=scr(600,480); pg.mouse.click(*a); pg.keyboard.down('Shift'); b2=scr(903,485); pg.mouse.click(*b2); pg.keyboard.up('Shift')
             q=pg.evaluate('PM.proj.items[PM.proj.items.length-1].pts'); chk(f'shift ortho kept with snap {q}', abs(q[1][1]-q[0][1])<1e-6 and abs(q[1][0]-900)<tol)
-            pg.click('#snapBtn'); pg.click('[data-tool=count]'); pg.mouse.click(x,y-6); q=last(); chk('toggle off', abs(q[1]-(H-200))>3); pg.click('#snapBtn')
+            pg.click('#snapBtn'); pg.click('#tools [data-tool=count]'); pg.mouse.click(x,y-6); q=last(); chk('toggle off', abs(q[1]-(H-200))>3); pg.click('#snapBtn')
         chk(kind+' no errors '+str(errs), not errs); pg.close()
     ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=3,is_mobile=True,has_touch=True); pg=ctx.new_page(); pg.goto(URL)
     pg.set_input_files('#file2','test/sample-plan.pdf'); pg.wait_for_function('window.PM.proj'); pg.wait_for_timeout(800); pg.evaluate('PMsnap.buildGeom(1)')
-    pg.tap('[data-tool=line]'); cdp=ctx.new_cdp_session(pg)
+    pg.tap('#tools [data-tool=line]'); cdp=ctx.new_cdp_session(pg)
     def scr(x,y):
         r=pg.evaluate("(()=>{const r=document.querySelector('#svg').getBoundingClientRect();return [r.left,r.top]})()"); z=pg.evaluate('PM.zoom'); return r[0]+x*z, r[1]+(H-y)*z
     tx,ty=scr(900,450); T=lambda t,x,y: cdp.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[] if t=='touchEnd' else [{'x':x,'y':y}]})
@@ -43,4 +43,4 @@ with sync_playwright() as p:
     pg.screenshot(path='shots/phone-snap.png'); T('touchEnd',0,0); pg.wait_for_timeout(150)
     q=pg.evaluate('PM.draft.pts[0]'); chk(f'phone touch snap to intersection {q}', abs(q[0]-900)<0.01 and abs(q[1]-(H-450))<0.01)
     b.close()
-print('SNAP PASS' if ok else 'SNAP FAIL')
+print('SNAP PASS' if ok else 'SNAP FAIL'); sys.exit(0 if ok else 1)

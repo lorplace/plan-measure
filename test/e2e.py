@@ -21,24 +21,24 @@ with sync_playwright() as p:
         return r[0]+x*z, r[1]+(H-y)*z
     def click(x,y,**k): pg.mouse.click(*scr(x,y),**k); pg.wait_for_timeout(80)
     # page 1: standard scale 1/4"=1'-0"
-    pg.click('#scaleBtn'); pg.select_option('#stdScale',label='1/4" = 1\'-0"'); pg.click('#stdOk')
-    pg.click('[data-tool=line]'); click(144,200); click(144+5*IN,200)
-    pg.click('[data-tool=area]')
+    pg.click('#scaleInfo'); pg.select_option('#stdScale',label='1/4" = 1\'-0"'); pg.click('#stdOk')
+    pg.click('#tools [data-tool=line]'); click(144,200); click(144+5*IN,200)
+    pg.click('#tools [data-tool=area]')
     for x,y in [(144,260),(144+5*IN,260),(144+5*IN,260+2.5*IN),(144,260+2.5*IN)]: click(x,y)
     pg.click('#finishBtn')
     # polyline with shift-ortho: L shaped run 20' + 10' with a slightly off click snapped by Shift
-    pg.click('[data-tool=poly]'); click(144,260); click(144+5*IN,260)
+    pg.click('#tools [data-tool=poly]'); click(144,260); click(144+5*IN,260)
     pg.keyboard.down('Shift'); click(144+5*IN+4,260+2.5*IN); pg.keyboard.up('Shift'); pg.click('#finishBtn')
-    pg.click('[data-tool=count]'); pg.fill('#label','WC'); click(500,500); click(520,500); click(540,500)
+    pg.click('#tools [data-tool=count]'); pg.fill('#label','WC'); click(500,500); click(520,500); click(540,500)
     items=pg.evaluate('PM.proj.items.map(i=>({t:i.type,v:PM.measure(i),p:i.pts}))'); print(items, pg.evaluate('[PM.proj.scales,PM.zoom]'))
     FT=0.3048
     check('p1 line 20ft (ft)',items[0]['v']/FT,20); check('p1 area 200 sf',items[1]['v']/FT/FT,200); check('p1 pipe run 30ft (shift snap)',items[2]['v']/FT,30)
     print('counts',sum(1 for i in items if i['t']=='count'))
     # page 2: calibrate on the 5 m line, then measure the 4x3 m rectangle
     pg.click('#next'); pg.wait_for_timeout(400); pg.select_option('#units','met')
-    pg.click('[data-tool=calibrate]'); click(144,300); click(144+50*MM,300); pg.click('#calSetBtn'); pg.fill('#calVal','5000mm'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
-    pg.click('[data-tool=line]'); click(144,400); click(144+40*MM,400)
-    pg.click('[data-tool=area]')
+    pg.click('#tools [data-tool=calibrate]'); click(144,300); click(144+50*MM,300); pg.click('#calSetBtn'); pg.fill('#calVal','5000mm'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    pg.click('#tools [data-tool=line]'); click(144,400); click(144+40*MM,400)
+    pg.click('#tools [data-tool=area]')
     for x,y in [(144,400),(144+40*MM,400),(144+40*MM,400+30*MM),(144,400+30*MM)]: click(x,y)
     pg.click('#finishBtn')
     it=pg.evaluate('PM.proj.items.filter(i=>i.page===2).map(i=>PM.measure(i))')
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     n=pg.evaluate('PM.proj.items.length'); print('after reload items:',n); ok&= n==len(items)+2
     # tablet emulation smoke
     ctx=b.new_context(viewport={'width':1024,'height':768},has_touch=True,is_mobile=True); tp=ctx.new_page(); tp.goto(URL)
-    tp.set_input_files('#file','test/sample-plan.pdf'); tp.wait_for_function('window.PM.proj'); tp.wait_for_timeout(300); tp.click('[data-tool=count]'); tp.tap('#viewport',position={'x':300,'y':300}); tp.wait_for_timeout(200)
+    tp.set_input_files('#file','test/sample-plan.pdf'); tp.wait_for_function('window.PM.proj'); tp.wait_for_timeout(300); tp.click('#tools [data-tool=count]'); tp.tap('#viewport',position={'x':300,'y':300}); tp.wait_for_timeout(200)
     print('tablet tap count items:',tp.evaluate('PM.proj.items.length')); tp.screenshot(path='test/tablet.png')
     print('errors:',errs); b.close()
 print('ALL PASS' if ok and not errs else 'SOME FAIL')

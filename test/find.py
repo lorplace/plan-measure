@@ -11,7 +11,7 @@ with sync_playwright() as p:
     def scr(wx,wy):
         q=pg.evaluate(f'(()=>{{const c=PM.doc.cad;return [({wx}-c.ox)*c.k,(c.oy-{wy})*c.k]}})()')
         r=pg.evaluate("(()=>{const r=document.querySelector('#svg').getBoundingClientRect();return [r.left,r.top]})()"); z=pg.evaluate('PM.zoom'); return r[0]+q[0]*z, r[1]+q[1]*z
-    pg.click('[data-tool=origin]'); x,y=scr(0,0); pg.mouse.click(x+3,y+3); pg.click('[data-tool=select]')
+    pg.click('#tools [data-tool=origin]'); x,y=scr(0,0); pg.mouse.click(x+3,y+3); pg.click('#tools [data-tool=select]')
     pg.click('#findBtn'); pg.wait_for_timeout(300)
     C=pg.evaluate('PM.FS.cands.map(c=>({w:PM.doc.cad.toWorld(c.x,c.y),size:c.size,src:c.src,layer:c.layer,name:c.name,raw:c.raw}))')
     chk(f'auto-detect count {len(C)} (expect 12; decoy circle, WC block, FIX-X, DRAIN not included)', len(C)==12)
